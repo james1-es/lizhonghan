@@ -1,0 +1,32 @@
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch site
+        run: |
+          set -e
+          mkdir -p out/assets
+          curl -fsSL --retry 3 -o out/index.html "https://dataloom-gbuxytqk.feishucdn.com/5790345730/bucket_aadlgei5gniau/1885742910625803.html?sign=1798391798-1eb23614ce-b4e4eca797dd4dd181619d1d26398113-105bea664ed3092d873a9dfebe05fcfb"
+          for n in alley autumn books cat hero kitchen market night rail rain river room spring summer tea yearend; do
+            curl -fsSL --retry 3 -o "out/assets/$n.jpg" "https://4mjm9q53njq0d.doubao.link/app/app_17mtdxqbsef/assets/$n.jpg"
+          done
+          test "$(wc -c < out/index.html)" -gt 200000
+          test "$(ls out/assets/*.jpg | wc -l)" -eq 16
+          touch out/.nojekyll
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./out
+          publish_branch: gh-pages
+          force_orphan: true
